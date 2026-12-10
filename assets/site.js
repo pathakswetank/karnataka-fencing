@@ -28,3 +28,21 @@ toggle.addEventListener('click', () => {
 document.addEventListener('click', e => {
   document.querySelectorAll('.drop details[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
 });
+
+// Gallery: open photos in a full-screen viewer instead of leaving the page.
+const links = document.querySelectorAll('a[data-lightbox]');
+if (links.length) {
+  const box = document.createElement('dialog');
+  box.className = 'lightbox';
+  box.innerHTML = '<button aria-label="Close">×</button><img alt="">';
+  document.body.append(box);
+  const img = box.querySelector('img');
+  box.querySelector('button').onclick = () => box.close();
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  links.forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    img.src = a.href;
+    img.alt = a.querySelector('img').alt;
+    box.showModal();
+  }));
+}
