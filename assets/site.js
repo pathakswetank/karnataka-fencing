@@ -14,7 +14,7 @@ const items = menu.map(([label, target]) => Array.isArray(target)
   : `<li>${link([label, target])}</li>`).join('');
 
 document.getElementById('site-header').innerHTML = `<div class="wrap bar">
-  <a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="44" height="44"><span>Karnataka State<br>Fencing Association</span></a>
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="52" height="52"><span>Karnataka State<br>Fencing Association</span></a>
   <button class="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav"><ul>${items}</ul></nav></div>`;
 document.getElementById('site-footer').innerHTML = `<div class="wrap"><p><strong>Karnataka State Fencing Association (KSFA)</strong></p>

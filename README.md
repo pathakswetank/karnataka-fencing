@@ -12,4 +12,4 @@ Plain HTML, CSS and JavaScript. No build step.
 - Page text: edit the matching `.html` file.
 - Menu and footer: `assets/site.js`.
 - Colours and layout: `assets/style.css`.
-- Logo: replace `assets/logo.svg` (the current one is a placeholder).
+- Logo: replace `assets/logo.png` and `assets/favicon.png`.
