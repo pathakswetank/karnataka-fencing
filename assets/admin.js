@@ -71,7 +71,8 @@
     $('who').textContent = session.user.email;
     $('panel').hidden = false;
     $('message').hidden = true;
-    await Promise.all([loadResults(), loadAthletes()]);
+    await Promise.all([loadResults(), loadAthletes(),
+      loadChampionships().catch(error => say(`Championship dates could not be loaded: ${error.message}`, true))]);
   };
   document.querySelectorAll('[data-form]').forEach(b => { b.onclick = () => only(b.dataset.form); });
   // the database checks the code and grants access; a used or expired code is refused
@@ -111,13 +112,18 @@
     say('Password changed.');
   });
   const tabs = [...document.querySelectorAll('[data-tab]')];
-  tabs.forEach(tab => tab.onclick = () => tabs.forEach(t => {
-    t.setAttribute('aria-pressed', String(t === tab));
-    $(t.dataset.tab).hidden = t !== tab;
-  }));
+  tabs.forEach(tab => tab.onclick = () => {
+    tabs.forEach(t => {
+      t.setAttribute('aria-pressed', String(t === tab));
+      $(t.dataset.tab).hidden = t !== tab;
+    });
+    $('tab-title').textContent = tab.firstChild.textContent.trim();
+  });
+  document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => tabs.find(t => t.dataset.tab === b.dataset.go).click(); });
 
   // ---- results ----
   let results = [];
+  let athletes = [];
   const FIELDS = ['year', 'age_group', 'weapon', 'category', 'name', 'club', 'medal'];
   const describe = r => `${r.year} · ${r.age_group} ${r.category} ${r.weapon} · ${r.medal}: ${r.name} (${r.club})`;
   async function loadResults() {
@@ -129,6 +135,7 @@
     } while (page.length === 1000);
     results = all;
     listResults();
+    window.drawOverview(results, athletes);
   }
   function listResults() {
     const words = $('result-search').value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -211,12 +218,32 @@
     return { rows, errors };
   }
   let pending = [];
+  // The Excel reader is large, so it is loaded only when an Excel file is chosen
+  let excel;
+  const loadExcel = () => excel || (excel = new Promise((done, fail) => {
+    const script = make('script', '', {
+      src: 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js',
+      integrity: 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT',
+      crossOrigin: 'anonymous',
+      onload: () => done(window.XLSX),
+      onerror: () => { excel = null; script.remove(); fail(new Error('The Excel reader could not be loaded. Check the connection, or save the file as CSV.')); }
+    });
+    document.head.append(script);
+  }));
+  // Turn the first sheet of a workbook into the same text a CSV file would give
+  async function fileText(file) {
+    if (!/\.xlsx?$/i.test(file.name)) return file.text();
+    const XLSX = await loadExcel();
+    const book = XLSX.read(await file.arrayBuffer());
+    return XLSX.utils.sheet_to_csv(book.Sheets[book.SheetNames[0]]);
+  }
   $('csv').onchange = () => run(null, async () => {
     pending = [];
     $('publish').disabled = true;
+    $('preview').textContent = '';
     const file = $('csv').files[0];
     if (!file) return;
-    const text = await file.text();
+    const text = await fileText(file);
     if (text.includes('�')) throw new Error('Save the file as "CSV UTF-8" and choose it again.');
     const { rows, errors } = readResults(text);
     if (errors.length) {
@@ -245,10 +272,50 @@
     }
   });
 
+  // ---- championship dates ----
+  const day = d => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  async function loadChampionships() {
+    const list = check(await client.from('championships').select('*').order('starts_on', { ascending: false }));
+    const today = new Date().toLocaleDateString('en-CA');
+    $('dates-total').textContent = list.length;
+    $('championship-empty').hidden = list.length > 0;
+    $('championship-list').replaceChildren(...list.map(c => itemRow({
+      title: c.name,
+      detail: [c.starts_on === c.ends_on ? day(c.starts_on) : `${day(c.starts_on)} to ${day(c.ends_on)}`, c.venue].filter(Boolean).join(' · '),
+      tag: c.ends_on >= today ? 'Upcoming' : 'Past',
+      tone: c.ends_on >= today ? 'live' : ''
+    }, () => {
+      const form = $('championship');
+      ['id', 'name', 'starts_on', 'ends_on', 'venue', 'details'].forEach(f => { form.elements[f].value = c[f]; });
+      $('championship-title').textContent = 'Edit championship';
+      form.scrollIntoView({ behavior: 'smooth' });
+    }, async () => {
+      check(await client.from('championships').delete().eq('id', c.id));
+      $('championship').reset();
+      await loadChampionships();
+      say('Championship removed.');
+    })));
+  }
+  $('championship').addEventListener('reset', e => {
+    e.target.elements.id.value = '';
+    $('championship-title').textContent = 'Announce a championship';
+  });
+  onSubmit('championship', async form => {
+    const f = form.elements;
+    const row = Object.fromEntries(['name', 'starts_on', 'ends_on', 'venue', 'details'].map(k => [k, f[k].value.trim()]));
+    row.ends_on = row.ends_on || row.starts_on;
+    if (row.ends_on < row.starts_on) throw new Error('The end date is before the start date.');
+    const id = f.id.value;
+    check(await (id ? client.from('championships').update(row).eq('id', id) : client.from('championships').insert(row)));
+    form.reset();
+    await loadChampionships();
+    say('Championship date saved.');
+  });
+
   // ---- athletes ----
-  let athletes = [];
   async function loadAthletes() {
     athletes = check(await client.from('athletes').select('*').order('name'));
+    window.drawOverview(results, athletes);
     $('athletes-total').textContent = athletes.length;
     $('athlete-empty').hidden = athletes.length > 0;
     $('athlete-list').replaceChildren(...athletes.map(a => itemRow({

@@ -142,6 +142,21 @@ if (table) {
   });
 }
 
+// Championships page: announced dates that have not passed yet
+const upcoming = document.getElementById('upcoming');
+if (upcoming && db) readAll(`championships?select=name,starts_on,ends_on,venue,details&ends_on=gte.${new Date().toLocaleDateString('en-CA')}&order=starts_on,id`).then(data => {
+  if (!data.length) return;
+  const day = d => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  upcoming.className = 'grid';
+  upcoming.replaceChildren(...data.map(c => {
+    const card = make('article', '', { className: 'card upcoming' });
+    card.append(make('p', c.starts_on === c.ends_on ? day(c.starts_on) : `${day(c.starts_on)} – ${day(c.ends_on)}`, { className: 'when' }), make('h3', c.name));
+    if (c.venue) card.append(make('p', c.venue));
+    if (c.details) card.append(make('p', c.details, { className: 'more-info' }));
+    return card;
+  }));
+}).catch(err => console.error(err));
+
 // Athletes page: published profiles
 const athletes = document.getElementById('athletes');
 if (athletes && db) readAll('athletes?select=name,club,district,weapon,category,achievements,photo_path&published=is.true&order=name,id').then(data => {
