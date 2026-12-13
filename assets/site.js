@@ -80,3 +80,17 @@ if (table) {
   if (year) selects[0].value = year[1];
   apply();
 }
+
+// Contact page: switch the map between addresses
+const map = document.getElementById('map');
+if (map) {
+  const buttons = [...document.querySelectorAll('button[data-map]')];
+  const mark = chosen => buttons.forEach(b => b.setAttribute('aria-pressed', b === chosen));
+  mark(buttons[0]);
+  buttons.forEach(button => button.addEventListener('click', () => {
+    map.src = button.dataset.map;
+    map.title = button.dataset.title;
+    mark(button);
+    if (window.innerWidth <= 820) map.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+}
