@@ -1,7 +1,7 @@
 // Fills the pages with what staff entered in the dashboard. The content written in the
 // HTML stays as a saved copy, shown if the database cannot be reached.
 (() => {
-  if (!db) return;
+  if (!db) return hideSplash();
   const page = here.replace('.html', '') || 'index';
   const src = file => file.startsWith('assets/') ? file : `${db.url}/storage/v1/object/public/site/${encodeURIComponent(file)}`;
   const el = (tag, attrs, ...children) => {
@@ -210,6 +210,6 @@
     if (all.contact[0]) document.querySelector('#site-footer .foot > div:last-child p').textContent = all.contact[0].office;
     announce(all.announcement);
     if (views[page]) views[page](all);
-  }).catch(err => console.error(err));
+  }).catch(err => console.error(err)).finally(hideSplash);
   if (page === 'index') readAll('results?select=year,age_group,weapon,category,name,club,medal&order=id').then(champions).catch(err => console.error(err));
 })();

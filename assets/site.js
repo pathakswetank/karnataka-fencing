@@ -1,4 +1,17 @@
 // Menu and footer for every page. Edit the links here once.
+
+// Loading screen: fades away once the page content is in, shown at least briefly so it does not flicker
+const shownAt = performance.now();
+function hideSplash() {
+  const splash = document.getElementById('splash');
+  if (!splash) return;
+  setTimeout(() => {
+    splash.classList.add('gone');
+    setTimeout(() => splash.remove(), 500);
+  }, Math.max(0, 700 - (performance.now() - shownAt)));
+}
+// never keep a visitor waiting on a slow database
+setTimeout(hideSplash, 2500);
 const menu = [
   ['Home', 'index.html'],
   ['About', [['About Us', 'about.html'], ['Messages', 'messages.html'], ['Executive Committee', 'administration.html'], ['Coaches & Officials', 'officials.html']]],
