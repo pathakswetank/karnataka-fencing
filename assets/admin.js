@@ -65,11 +65,14 @@
   const only = id => ['login', 'signup', 'join'].forEach(f => { $(f).hidden = f !== id; });
   const show = async session => {
     $('panel').hidden = true;
+    document.body.classList.remove('app');
     if (!session) return only('login');
     if (!check(await client.rpc('is_admin'))) return only('join');
     only();
     $('who').textContent = session.user.email;
     $('panel').hidden = false;
+    // signed-in staff get the full-screen app, without the public menu and footer
+    document.body.classList.add('app');
     $('message').hidden = true;
     await Promise.all([loadResults(), loadAthletes(),
       loadContent().catch(error => say(`Website content could not be loaded: ${error.message}`, true)),
@@ -112,6 +115,14 @@
     form.reset();
     say('Password changed.');
   });
+  // on phones the sidebar slides in from the menu button
+  const drawer = open => {
+    $('panel').classList.toggle('menu-open', open);
+    $('menu').setAttribute('aria-expanded', String(open));
+  };
+  $('menu').onclick = () => drawer(true);
+  $('shade').onclick = () => drawer(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
   const tabs = [...document.querySelectorAll('[data-tab]')];
   tabs.forEach(tab => tab.onclick = () => {
     tabs.forEach(t => {
@@ -119,6 +130,8 @@
       $(t.dataset.tab).hidden = t.dataset.tab !== tab.dataset.tab;
     });
     $('tab-title').textContent = tab.firstChild.textContent.trim();
+    drawer(false);
+    window.scrollTo(0, 0);
   });
   document.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => tabs.find(t => t.dataset.tab === b.dataset.go).click(); });
 
