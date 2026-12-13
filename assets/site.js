@@ -17,9 +17,14 @@ document.getElementById('site-header').innerHTML = `<div class="wrap bar">
   <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="52" height="52"><span>Karnataka<br>Fencing Association</span></a>
   <button class="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav"><ul>${items}</ul></nav></div>`;
-document.getElementById('site-footer').innerHTML = `<div class="wrap"><p><strong>Karnataka Fencing Association (KFA)</strong></p>
-  <p>Office: Koramangala Indoor Stadium, Bengaluru</p>
-  <p>© ${new Date().getFullYear()} KFA. All rights reserved.</p></div>`;
+const list = links => `<ul>${links.map(([label, url]) => `<li><a href="${url}">${label}</a></li>`).join('')}</ul>`;
+document.getElementById('site-footer').innerHTML = `<div class="wrap"><div class="foot">
+  <div class="foot-brand"><img src="assets/logo.png" alt="" width="64" height="64"><p><strong>Karnataka Fencing Association (KFA)</strong></p>
+    <p>Promoting, developing and strengthening the sport of fencing across Karnataka.</p></div>
+  <div><h4>Association</h4>${list([['About Us', 'about.html'], ['Executive Committee', 'administration.html'], ['Districts', 'districts.html'], ['Training Centres', 'training-centres.html']])}</div>
+  <div><h4>Competitions</h4>${list([['Championships', 'championships.html'], ['Results', 'results.html'], ['Gallery', 'gallery.html'], ['News & Events', 'news.html']])}</div>
+  <div><h4>Office</h4><p>Koramangala Indoor Stadium, Bengaluru</p><p><a href="contact.html">Contact us and map →</a></p></div>
+</div><p class="copy">© ${new Date().getFullYear()} Karnataka Fencing Association. All rights reserved.</p></div>`;
 
 const toggle = document.querySelector('.toggle');
 toggle.addEventListener('click', () => {
