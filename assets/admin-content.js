@@ -38,6 +38,7 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
 
   async function load() {
     rows = check(await client.from('content').select('*').order('position').order('id'));
+    window.updateOverview({ content: rows });
     show();
   }
 
@@ -106,7 +107,8 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
       const d = r.data;
       const row = itemRow({
         title: label(d), detail: detail(d), tag: '', tone: '',
-        picture: d.thumb || d.photo ? make('img', '', { src: url(d.thumb || d.photo), alt: '' }) : null
+        picture: d.thumb || d.photo ? make('img', '', { src: url(d.thumb || d.photo), alt: '' })
+          : ['committee', 'officials', 'messages'].includes(name) ? make('span', label(d).replace(/^(Mr|Ms|Mrs|Dr)\.?\s+/i, '')[0], { className: 'initial' }) : null
       }, () => { editing = r; buildForm(); form.scrollIntoView({ behavior: 'smooth' }); }, async () => {
         check(await client.from('content').delete().eq('id', r.id));
         editing = null;

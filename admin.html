@@ -7,6 +7,7 @@
 <title>Staff Login | KFA</title>
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
 </head>
 <body>
 <header id="site-header"></header>
@@ -80,23 +81,29 @@
   <header class="appbar">
     <button type="button" id="menu" class="plain" aria-label="Menu" aria-controls="side" aria-expanded="false">☰</button>
     <h1 id="tab-title">Overview</h1>
+    <div class="tools" id="overview-tools">
+      <select id="season" aria-label="Season"><option value="">All years</option></select>
+      <button type="button" data-go="results-tab">Add results</button>
+      <button type="button" class="plain" data-go="athletes-tab">Add athlete</button>
+    </div>
   </header>
 
   <div id="overview-tab">
-    <div class="toolbar">
-      <label>Season<select id="season"><option value="">All years</option></select></label>
-      <div class="row"><button type="button" data-go="results-tab">Add results</button><button type="button" class="plain" data-go="athletes-tab">Add athlete</button></div>
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-label">Medals awarded</span><strong id="stat-medals">–</strong><small id="note-medals"></small></div>
+      <div class="kpi"><span class="kpi-label">Medal winners</span><strong id="stat-people">–</strong><small id="note-people"></small></div>
+      <div class="kpi"><span class="kpi-label">Clubs with medals</span><strong id="stat-clubs">–</strong><small id="note-clubs"></small></div>
+      <div class="kpi"><span class="kpi-label">Athlete profiles live</span><strong id="stat-live">–</strong><small id="note-live"></small></div>
     </div>
-    <dl class="stats">
-      <div><dt>Medals awarded</dt><dd id="stat-medals">–</dd></div>
-      <div><dt>Medal winners</dt><dd id="stat-people">–</dd></div>
-      <div><dt>Clubs with medals</dt><dd id="stat-clubs">–</dd></div>
-      <div><dt>Athlete profiles live</dt><dd id="stat-live">–</dd></div>
-    </dl>
-    <div class="charts">
+    <div class="grid2">
       <figure class="chart" id="chart-clubs"></figure>
       <figure class="chart" id="chart-years"></figure>
-      <figure class="chart" id="chart-people"></figure>
+      <figure class="chart" id="top-people"></figure>
+      <section class="chart" id="glance">
+        <h2>On the website</h2>
+        <div class="next" id="next-championship"></div>
+        <div class="counts" id="content-counts"></div>
+      </section>
     </div>
   </div>
 

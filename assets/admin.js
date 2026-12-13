@@ -16,14 +16,21 @@
     if (text) el.textContent = text;
     return el;
   };
+  // toast: success messages leave on their own, errors stay until closed
   let timer;
+  const hush = () => { $('message').hidden = true; };
   const say = (text, bad) => {
     const box = $('message');
-    box.textContent = text;
+    const close = make('button', '×', { type: 'button', ariaLabel: 'Close', onclick: hush });
+    box.replaceChildren(make('b', bad ? '!' : '✓', { ariaHidden: 'true' }), make('span', text), close);
+    box.setAttribute('role', bad ? 'alert' : 'status');
     box.classList.toggle('bad', !!bad);
+    // show it again from the start, so saving twice in a row is noticed
+    box.hidden = true;
+    void box.offsetWidth;
     box.hidden = false;
     clearTimeout(timer);
-    if (!bad) timer = setTimeout(() => { box.hidden = true; }, 6000);
+    if (!bad) timer = setTimeout(hush, 4000);
   };
   // Supabase reports failures in the reply instead of throwing
   const check = ({ data, error }) => { if (error) throw error; return data; };
@@ -120,16 +127,57 @@
     $('panel').classList.toggle('menu-open', open);
     $('menu').setAttribute('aria-expanded', String(open));
   };
-  $('menu').onclick = () => drawer(true);
+  // one button: slides the menu in on phones, folds it to icons on wider screens
+  const narrow = window.matchMedia('(max-width: 900px)');
+  const fold = folded => {
+    $('panel').classList.toggle('folded', folded);
+    $('menu').setAttribute('aria-expanded', String(!folded));
+  };
+  let folded = false;
+  try { folded = localStorage.getItem('kfa-menu') === 'folded'; } catch (e) { /* storage may be blocked */ }
+  $('menu').onclick = () => {
+    if (narrow.matches) return drawer(true);
+    folded = !folded;
+    fold(folded);
+    try { localStorage.setItem('kfa-menu', folded ? 'folded' : 'open'); } catch (e) { /* not remembered */ }
+  };
   $('shade').onclick = () => drawer(false);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
   const tabs = [...document.querySelectorAll('[data-tab]')];
+  // an icon for every menu entry, so the folded menu is still readable
+  const ICONS = {
+    'overview-tab': 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z', 'results-tab': 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8',
+    'dates-tab': 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', 'athletes-tab': 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5 20a7 7 0 0 1 14 0', 'account-tab': 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+    committee: 'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 5M18 14a6 6 0 0 1 3 5', officials: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4',
+    messages: 'M4 5h16v11H9l-5 4z', districts: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14', centres: 'M12 21s-6-5.500-6-11a6 6 0 0 1 12 0c0 5.500-6 11-6 11zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+    news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M7 9h7M7 12h7M7 15h4', circulars: 'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6', gallery: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 8.5h.01',
+    past: 'M4 12a8 8 0 1 0 3-6M4 4v4h4M12 8v4l3 2', affiliations: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1', about: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',
+    contact: 'M5 3h4l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'
+  };
+  const icon = path => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('mi');
+    line.setAttribute('d', path);
+    svg.append(line);
+    return svg;
+  };
+  tabs.forEach(tab => {
+    const text = tab.firstChild.textContent.trim();
+    tab.firstChild.replaceWith(make('span', text, { className: 'label' }));
+    tab.prepend(icon(ICONS[tab.dataset.section || tab.dataset.tab]));
+    tab.title = text;
+  });
+  fold(folded);
   tabs.forEach(tab => tab.onclick = () => {
     tabs.forEach(t => {
       t.setAttribute('aria-pressed', String(t === tab));
       $(t.dataset.tab).hidden = t.dataset.tab !== tab.dataset.tab;
     });
-    $('tab-title').textContent = tab.firstChild.textContent.trim();
+    $('tab-title').textContent = tab.querySelector('.label').textContent;
+    $('overview-tools').hidden = tab.dataset.tab !== 'overview-tab';
     drawer(false);
     window.scrollTo(0, 0);
   });
@@ -149,7 +197,7 @@
     } while (page.length === 1000);
     results = all;
     listResults();
-    window.drawOverview(results, athletes);
+    window.updateOverview({ results, athletes });
   }
   function listResults() {
     const words = $('result-search').value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -292,6 +340,7 @@
     const list = check(await client.from('championships').select('*').order('starts_on', { ascending: false }));
     const today = new Date().toLocaleDateString('en-CA');
     $('dates-total').textContent = list.length;
+    window.updateOverview({ championships: list });
     $('championship-empty').hidden = list.length > 0;
     $('championship-list').replaceChildren(...list.map(c => itemRow({
       title: c.name,
@@ -329,7 +378,7 @@
   // ---- athletes ----
   async function loadAthletes() {
     athletes = check(await client.from('athletes').select('*').order('name'));
-    window.drawOverview(results, athletes);
+    window.updateOverview({ results, athletes });
     $('athletes-total').textContent = athletes.length;
     $('athlete-empty').hidden = athletes.length > 0;
     $('athlete-list').replaceChildren(...athletes.map(a => itemRow({
