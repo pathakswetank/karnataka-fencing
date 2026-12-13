@@ -20,7 +20,22 @@
   <h2>Sign in</h2>
   <label>Email<input type="email" name="email" required autocomplete="username"></label>
   <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-  <div class="wide"><button>Sign in</button></div>
+  <div class="wide row"><button>Sign in</button><button type="button" class="plain" data-form="signup">Sign up with an invite code</button></div>
+</form>
+
+<form id="signup" class="card" hidden>
+  <h2>Create a staff account</h2>
+  <label>Email<input type="email" name="email" required autocomplete="username"></label>
+  <label>New password<input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
+  <label>Invite code<input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <div class="wide row"><button>Sign up</button><button type="button" class="plain" data-form="login">I already have an account</button></div>
+</form>
+
+<form id="join" class="card" hidden>
+  <h2>Enter your invite code</h2>
+  <p class="wide">You are signed in, but this account cannot publish yet. Ask the site administrator for a code.</p>
+  <label>Invite code<input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <div class="wide row"><button>Use code</button><button type="button" class="plain" id="leave">Sign out</button></div>
 </form>
 
 <div id="panel" hidden>

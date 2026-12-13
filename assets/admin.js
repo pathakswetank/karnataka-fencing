@@ -50,26 +50,49 @@
     return li;
   };
 
-  // ---- sign in and out ----
+  // ---- sign up, sign in and out ----
+  const only = id => ['login', 'signup', 'join'].forEach(f => { $(f).hidden = f !== id; });
   const show = async session => {
-    $('login').hidden = !!session;
     $('panel').hidden = true;
-    if (!session) return;
-    if (!check(await client.rpc('is_admin'))) {
-      await client.auth.signOut();
-      say('This account is not allowed to publish. Ask the site administrator to add it.', true);
-      return;
-    }
+    if (!session) return only('login');
+    if (!check(await client.rpc('is_admin'))) return only('join');
+    only();
     $('panel').hidden = false;
     $('message').hidden = true;
     await Promise.all([loadResults(), loadAthletes()]);
   };
+  document.querySelectorAll('[data-form]').forEach(b => { b.onclick = () => only(b.dataset.form); });
+  // the database checks the code and grants access; a used or expired code is refused
+  const redeem = async code => check(await client.rpc('redeem_code', { invite: code }));
+  const badCode = () => say('That code is not valid. It may be mistyped, already used or expired.', true);
+  onSubmit('signup', async form => {
+    const login = { email: form.email.value, password: form.password.value };
+    let reply = await client.auth.signUp(login);
+    // an account left over from an earlier try: sign in to it instead
+    if (reply.error && /already registered/i.test(reply.error.message)) reply = await client.auth.signInWithPassword(login);
+    const { session } = check(reply);
+    if (!session) {
+      say('Check your email to confirm the account, then sign in and enter your code.');
+      return only('login');
+    }
+    const ok = await redeem(form.code.value);
+    form.reset();
+    await show(session);
+    if (!ok) badCode();
+  });
+  onSubmit('join', async form => {
+    if (!await redeem(form.code.value)) return badCode();
+    form.reset();
+    await show(check(await client.auth.getSession()).session);
+  });
   onSubmit('login', async form => {
     const data = check(await client.auth.signInWithPassword({ email: form.email.value, password: form.password.value }));
     form.reset();
     await show(data.session);
   });
-  $('logout').onclick = async () => { await client.auth.signOut(); show(null); };
+  const signOut = async () => { await client.auth.signOut(); show(null); };
+  $('logout').onclick = signOut;
+  $('leave').onclick = signOut;
   onSubmit('password', async form => {
     check(await client.auth.updateUser({ password: form.password.value }));
     form.reset();
