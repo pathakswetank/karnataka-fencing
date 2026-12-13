@@ -38,17 +38,28 @@
     e.preventDefault();
     run(e.submitter, () => action($(id)));
   });
-  const itemRow = (text, edit, remove) => {
+  // one line in a list: optional picture, title, small print, medal or status label, buttons
+  const itemRow = ({ title, detail, tag, tone, picture }, edit, remove) => {
     const li = make('li');
-    const buttons = make('span', '', { className: 'row' });
+    if (picture) li.append(picture);
+    const text = make('div', '', { className: 'item-text' });
+    text.append(make('strong', title), make('small', detail));
+    const buttons = make('span', '', { className: 'actions' });
     const e = make('button', 'Edit', { type: 'button', className: 'plain' });
-    const d = make('button', 'Delete', { type: 'button', className: 'plain' });
+    const d = make('button', 'Delete', { type: 'button', className: 'danger' });
     e.onclick = edit;
-    d.onclick = () => { if (confirm(`Delete "${text}"? This cannot be undone.`)) run(d, remove); };
+    d.onclick = () => { if (confirm(`Delete "${title}"? This cannot be undone.`)) run(d, remove); };
     buttons.append(e, d);
-    li.append(make('span', text), buttons);
+    li.append(text, make('span', tag, { className: `tag ${tone}` }), buttons);
     return li;
   };
+  document.querySelectorAll('.eye').forEach(eye => eye.addEventListener('click', () => {
+    const input = eye.previousElementSibling;
+    const reveal = input.type === 'password';
+    input.type = reveal ? 'text' : 'password';
+    eye.textContent = reveal ? 'Hide' : 'Show';
+    eye.setAttribute('aria-pressed', String(reveal));
+  }));
 
   // ---- sign up, sign in and out ----
   const only = id => ['login', 'signup', 'join'].forEach(f => { $(f).hidden = f !== id; });
@@ -57,6 +68,7 @@
     if (!session) return only('login');
     if (!check(await client.rpc('is_admin'))) return only('join');
     only();
+    $('who').textContent = session.user.email;
     $('panel').hidden = false;
     $('message').hidden = true;
     await Promise.all([loadResults(), loadAthletes()]);
@@ -100,7 +112,7 @@
   });
   const tabs = [...document.querySelectorAll('[data-tab]')];
   tabs.forEach(tab => tab.onclick = () => tabs.forEach(t => {
-    t.classList.toggle('plain', t !== tab);
+    t.setAttribute('aria-pressed', String(t === tab));
     $(t.dataset.tab).hidden = t !== tab;
   }));
 
@@ -122,7 +134,10 @@
     const words = $('result-search').value.toLowerCase().split(/\s+/).filter(Boolean);
     const found = results.filter(r => words.every(w => describe(r).toLowerCase().includes(w)));
     $('result-count').textContent = `${found.length} of ${results.length} results${found.length > 30 ? ', showing 30. Search to narrow down.' : ''}`;
-    $('result-list').replaceChildren(...found.slice(0, 30).map(r => itemRow(describe(r), () => {
+    $('results-total').textContent = results.length;
+    $('result-list').replaceChildren(...found.slice(0, 30).map(r => itemRow({
+      title: r.name, detail: `${r.club} · ${r.year} ${r.age_group} ${r.category} ${r.weapon}`, tag: r.medal, tone: r.medal.toLowerCase()
+    }, () => {
       const form = $('result');
       ['id', ...FIELDS].forEach(f => { form.elements[f].value = r[f]; });
       $('result-title').textContent = 'Edit result';
@@ -234,8 +249,17 @@
   let athletes = [];
   async function loadAthletes() {
     athletes = check(await client.from('athletes').select('*').order('name'));
-    $('athlete-list').replaceChildren(...athletes.map(a => itemRow(
-      `${a.name} · ${a.weapon} ${a.category}${a.published ? '' : ' (hidden)'}`,
+    $('athletes-total').textContent = athletes.length;
+    $('athlete-empty').hidden = athletes.length > 0;
+    $('athlete-list').replaceChildren(...athletes.map(a => itemRow({
+      title: a.name,
+      detail: [a.club, a.weapon, a.category].filter(Boolean).join(' · '),
+      tag: a.published ? 'Live' : 'Hidden',
+      tone: a.published ? 'live' : '',
+      picture: a.photo_path
+        ? make('img', '', { src: bucket().getPublicUrl(a.photo_path).data.publicUrl, alt: '' })
+        : make('span', a.name.trim()[0], { className: 'initial' })
+    },
       () => {
         const form = $('athlete');
         form.reset();

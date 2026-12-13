@@ -11,95 +11,114 @@
 <body>
 <header id="site-header"></header>
 <main class="admin">
-<section class="page-head"><div class="wrap"><h1>Staff Area</h1><p>Publish results and athlete profiles.</p></div></section>
-<section class="band"><div class="wrap">
+<div class="wrap">
 
 <div id="setup" class="empty">The database is not connected yet. Add the project URL and key to assets/config.js.</div>
 
-<form id="login" class="card" hidden>
-  <h2>Sign in</h2>
+<form id="login" class="auth" hidden>
+  <img src="assets/logo.png" alt="" width="72" height="72">
+  <h1>Staff sign in</h1>
+  <p>Publish results and athlete profiles.</p>
   <label>Email<input type="email" name="email" required autocomplete="username"></label>
-  <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
-  <div class="wide row"><button>Sign in</button><button type="button" class="plain" data-form="signup">Sign up with an invite code</button></div>
+  <label>Password<span class="pw"><input type="password" name="password" required autocomplete="current-password"><button type="button" class="eye" aria-pressed="false">Show</button></span></label>
+  <button class="main">Sign in</button>
+  <p class="switch">Got an invite code? <button type="button" class="link" data-form="signup">Create your account</button></p>
 </form>
 
-<form id="signup" class="card" hidden>
-  <h2>Create a staff account</h2>
+<form id="signup" class="auth" hidden>
+  <img src="assets/logo.png" alt="" width="72" height="72">
+  <h1>Create account</h1>
+  <p>You need an invite code from the Association.</p>
   <label>Email<input type="email" name="email" required autocomplete="username"></label>
-  <label>New password<input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
-  <label>Invite code<input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <div class="wide row"><button>Sign up</button><button type="button" class="plain" data-form="login">I already have an account</button></div>
+  <label>New password (10 characters or more)<span class="pw"><input type="password" name="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-pressed="false">Show</button></span></label>
+  <label>Invite code<input name="code" class="code" placeholder="16-letter code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <button class="main">Sign up</button>
+  <p class="switch">Already have an account? <button type="button" class="link" data-form="login">Sign in</button></p>
 </form>
 
-<form id="join" class="card" hidden>
-  <h2>Enter your invite code</h2>
-  <p class="wide">You are signed in, but this account cannot publish yet. Ask the site administrator for a code.</p>
-  <label>Invite code<input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <div class="wide row"><button>Use code</button><button type="button" class="plain" id="leave">Sign out</button></div>
+<form id="join" class="auth" hidden>
+  <img src="assets/logo.png" alt="" width="72" height="72">
+  <h1>One more step</h1>
+  <p>You are signed in, but this account cannot publish yet. Enter your invite code.</p>
+  <label>Invite code<input name="code" class="code" placeholder="16-letter code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <button class="main">Use code</button>
+  <p class="switch"><button type="button" class="link" id="leave">Sign out</button></p>
 </form>
 
 <div id="panel" hidden>
-  <div class="row">
-    <button type="button" data-tab="results-tab">Results</button>
-    <button type="button" data-tab="athletes-tab" class="plain">Athletes</button>
-    <button type="button" data-tab="account-tab" class="plain">Password</button>
+  <div class="top">
+    <div><h1>Staff dashboard</h1><p>Signed in as <strong id="who"></strong></p></div>
     <button type="button" id="logout" class="plain">Sign out</button>
   </div>
+  <nav class="seg" aria-label="Sections">
+    <button type="button" data-tab="results-tab" aria-pressed="true">Results <span id="results-total" class="badge"></span></button>
+    <button type="button" data-tab="athletes-tab" aria-pressed="false">Athletes <span id="athletes-total" class="badge"></span></button>
+    <button type="button" data-tab="account-tab" aria-pressed="false">Password</button>
+  </nav>
 
-  <div id="results-tab" class="tab">
-    <form id="upload" class="card">
-      <h2>Upload a championship</h2>
-      <p class="wide">In Excel or Google Sheets, make columns <strong>Year, Age group, Weapon, Category, Name, Club, Medal</strong> and save as CSV (UTF-8). <a href="supabase/results-template.csv" download>Download a template</a>.</p>
-      <label class="wide">CSV file<input type="file" id="csv" accept=".csv,text/csv" required></label>
-      <p class="wide" id="preview"></p>
-      <div class="wide"><button id="publish" disabled>Publish these results</button></div>
-    </form>
-    <form id="result" class="card">
-      <h2 id="result-title">Add one result</h2>
-      <input type="hidden" name="id">
-      <label>Year<input type="number" name="year" min="2000" max="2100" required></label>
-      <label>Age group<select name="age_group" required><option>Sub Junior</option><option>Cadet</option><option>Junior</option><option>Senior</option></select></label>
-      <label>Weapon<select name="weapon" required><option>Foil</option><option>Épée</option><option>Sabre</option></select></label>
-      <label>Category<select name="category" required><option>Men</option><option>Women</option></select></label>
-      <label>Name<input name="name" maxlength="100" required></label>
-      <label>Club<input name="club" maxlength="100" required></label>
-      <label>Medal<select name="medal" required><option>Gold</option><option>Silver</option><option>Bronze</option></select></label>
-      <div class="wide row"><button>Save result</button><button type="reset" class="plain">Clear</button></div>
-    </form>
-    <label>Find a result to edit or delete<input type="search" id="result-search" placeholder="Name, club or year"></label>
-    <p id="result-count"></p>
-    <ul id="result-list" class="items"></ul>
+  <div id="results-tab" class="cols">
+    <div>
+      <form id="result" class="card">
+        <h2 id="result-title">Add one result</h2>
+        <input type="hidden" name="id">
+        <label>Year<input type="number" name="year" min="2000" max="2100" required></label>
+        <label>Age group<select name="age_group" required><option>Sub Junior</option><option>Cadet</option><option>Junior</option><option>Senior</option></select></label>
+        <label>Weapon<select name="weapon" required><option>Foil</option><option>Épée</option><option>Sabre</option></select></label>
+        <label>Category<select name="category" required><option>Men</option><option>Women</option></select></label>
+        <label class="wide">Name<input name="name" maxlength="100" required></label>
+        <label class="wide">Club<input name="club" maxlength="100" required></label>
+        <label class="wide">Medal<select name="medal" required><option>Gold</option><option>Silver</option><option>Bronze</option></select></label>
+        <div class="wide row"><button>Save result</button><button type="reset" class="plain">Clear</button></div>
+      </form>
+      <form id="upload" class="card">
+        <h2>Upload a championship</h2>
+        <p class="wide hint">Columns: <strong>Year, Age group, Weapon, Category, Name, Club, Medal</strong>. Save as CSV (UTF-8). <a href="supabase/results-template.csv" download>Download template</a></p>
+        <label class="wide drop-file">CSV file<input type="file" id="csv" accept=".csv,text/csv" required></label>
+        <p class="wide hint" id="preview"></p>
+        <div class="wide"><button id="publish" disabled>Publish these results</button></div>
+      </form>
+    </div>
+    <section class="listing">
+      <label>Find a result to edit or delete<input type="search" id="result-search" placeholder="Name, club or year"></label>
+      <p id="result-count" class="hint"></p>
+      <ul id="result-list" class="items"></ul>
+    </section>
   </div>
 
-  <div id="athletes-tab" class="tab" hidden>
-    <form id="athlete" class="card">
-      <h2 id="athlete-title">Add an athlete</h2>
-      <input type="hidden" name="id">
-      <label>Name<input name="name" maxlength="100" required></label>
-      <label>Club<input name="club" maxlength="100"></label>
-      <label>District<input name="district" maxlength="60"></label>
-      <label>Weapon<select name="weapon"><option>Foil</option><option>Épée</option><option>Sabre</option></select></label>
-      <label>Category<select name="category"><option>Men</option><option>Women</option></select></label>
-      <label class="wide">Achievements (one per line)<textarea name="achievements" rows="4" maxlength="2000"></textarea></label>
-      <label class="wide">Photo<input type="file" name="photo" accept="image/*"></label>
-      <p class="wide note">This page is public. Do not enter date of birth, phone, address or ID numbers.</p>
-      <label class="wide check"><input type="checkbox" name="consent"> The athlete (for a minor, a parent or guardian) has agreed to the name and photo being shown.</label>
-      <label class="wide check"><input type="checkbox" name="published"> Show on the website</label>
-      <div class="wide row"><button>Save athlete</button><button type="reset" class="plain">Clear</button></div>
-    </form>
-    <ul id="athlete-list" class="items"></ul>
+  <div id="athletes-tab" class="cols" hidden>
+    <div>
+      <form id="athlete" class="card">
+        <h2 id="athlete-title">Add an athlete</h2>
+        <input type="hidden" name="id">
+        <label class="wide">Name<input name="name" maxlength="100" required></label>
+        <label>Club<input name="club" maxlength="100"></label>
+        <label>District<input name="district" maxlength="60"></label>
+        <label>Weapon<select name="weapon"><option>Foil</option><option>Épée</option><option>Sabre</option></select></label>
+        <label>Category<select name="category"><option>Men</option><option>Women</option></select></label>
+        <label class="wide">Achievements (one per line)<textarea name="achievements" rows="4" maxlength="2000"></textarea></label>
+        <label class="wide drop-file">Photo<input type="file" name="photo" accept="image/*"></label>
+        <p class="wide note">Profiles are public. Do not enter date of birth, phone, address or ID numbers.</p>
+        <label class="wide check"><input type="checkbox" name="consent"> The athlete (for a minor, a parent or guardian) has agreed to the name and photo being shown.</label>
+        <label class="wide check"><input type="checkbox" name="published"> Show on the website</label>
+        <div class="wide row"><button>Save athlete</button><button type="reset" class="plain">Clear</button></div>
+      </form>
+    </div>
+    <section class="listing">
+      <p id="athlete-empty" class="empty">No athletes yet. Add the first one.</p>
+      <ul id="athlete-list" class="items"></ul>
+    </section>
   </div>
 
-  <div id="account-tab" class="tab" hidden>
-    <form id="password" class="card">
+  <div id="account-tab" hidden>
+    <form id="password" class="card narrow">
       <h2>Change your password</h2>
-      <label>New password<input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
+      <label class="wide">New password<span class="pw"><input type="password" name="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-pressed="false">Show</button></span></label>
       <div class="wide"><button>Change password</button></div>
     </form>
   </div>
 </div>
 <p id="message" role="status" hidden></p>
-</div></section>
+</div>
 </main>
 <footer id="site-footer"></footer>
 <script src="assets/site.js"></script>
