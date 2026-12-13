@@ -379,15 +379,7 @@ nav>ul>li>a,nav summary{display:block}
 .admin .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .admin .chart { margin: 0; min-width: 0; }
 .admin .chart h2 { font-size: 1.2rem; margin: 0; }
-.admin .bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.admin .bars .name { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; font-weight: 600; overflow-wrap: anywhere; }
-.admin .bars .name small { color: #5a6178; font-weight: 400; white-space: nowrap; }
-.admin .meter { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: .8rem; }
-.admin .meter i { display: block; height: 10px; border-radius: 0 4px 4px 0; background: #3a4db5; min-width: 2px; }
-.admin .meter.earlier i { background: #c98500; }
-.admin .legend { display: flex; gap: 16px; margin: 0 0 12px; font-size: .82rem; }
-.admin .legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #3a4db5; margin-right: 6px; }
-.admin .legend span.earlier::before { background: #c98500; }
+.admin .plot { position: relative; width: 100%; }
 .admin details { margin-top: 14px; font-size: .85rem; }
 .admin summary { cursor: pointer; color: var(--red); }
 .admin details table { width: 100%; border-collapse: collapse; margin-top: 8px; }
