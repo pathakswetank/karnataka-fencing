@@ -14,11 +14,12 @@ const items = menu.map(([label, target]) => Array.isArray(target)
   : `<li>${link([label, target])}</li>`).join('');
 
 document.getElementById('site-header').innerHTML = `<div class="wrap bar">
-  <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="52" height="52"><span>Karnataka State<br>Fencing Association</span></a>
+  <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="52" height="52"><span>Karnataka<br>Fencing Association</span></a>
   <button class="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
   <nav id="nav"><ul>${items}</ul></nav></div>`;
-document.getElementById('site-footer').innerHTML = `<div class="wrap"><p><strong>Karnataka State Fencing Association (KSFA)</strong></p>
-  <p>© ${new Date().getFullYear()} KSFA. All rights reserved.</p></div>`;
+document.getElementById('site-footer').innerHTML = `<div class="wrap"><p><strong>Karnataka Fencing Association (KFA)</strong></p>
+  <p>Office: Koramangala Indoor Stadium, Bengaluru</p>
+  <p>© ${new Date().getFullYear()} KFA. All rights reserved.</p></div>`;
 
 const toggle = document.querySelector('.toggle');
 toggle.addEventListener('click', () => {
@@ -46,3 +47,7 @@ if (links.length) {
     box.showModal();
   }));
 }
+
+// Open the results year named in the address, e.g. results.html#y2025
+const year = location.hash && document.querySelector('details.year' + location.hash);
+if (year) { year.open = true; year.scrollIntoView(); }

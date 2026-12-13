@@ -1,4 +1,4 @@
-# Karnataka State Fencing Association website
+# Karnataka Fencing Association website
 
 Plain HTML, CSS and JavaScript. No build step.
 
