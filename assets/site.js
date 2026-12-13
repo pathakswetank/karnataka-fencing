@@ -15,7 +15,7 @@ const items = menu.map(([label, target]) => Array.isArray(target)
 
 document.getElementById('site-header').innerHTML = `<div class="wrap bar">
   <a class="brand" href="index.html"><img src="assets/logo.png" alt="" width="52" height="52"><span>Karnataka<br>Fencing Association</span></a>
-  <button class="toggle" aria-expanded="false" aria-controls="nav">Menu</button>
+  <button class="toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span><span></span></button>
   <nav id="nav"><ul>${items}</ul></nav></div>`;
 const list = links => `<ul>${links.map(([label, url]) => `<li><a href="${url}">${label}</a></li>`).join('')}</ul>`;
 document.getElementById('site-footer').innerHTML = `<div class="wrap"><div class="foot">
@@ -62,6 +62,9 @@ if (table) {
   const rows = [...table.tBodies[0].rows];
   // ignore case and accents, so "epee" finds "Épée"
   const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const STEP = 30;
+  const more = document.getElementById('more');
+  let limit = STEP;
   const apply = () => {
     const words = plain(search.value).split(/\s+/).filter(Boolean);
     let shown = 0;
@@ -70,16 +73,18 @@ if (table) {
       const text = plain(cells.join(' '));
       const match = selects.every(s => !s.value || cells[s.dataset.filter] === s.value)
         && words.every(w => text.includes(w));
-      row.hidden = !match;
       if (match) shown++;
+      row.hidden = !match || shown > limit;
     });
     document.getElementById('count').textContent = `${shown} result${shown === 1 ? '' : 's'}`;
     document.getElementById('none').hidden = shown > 0;
     table.hidden = shown === 0;
+    more.hidden = shown <= limit;
   };
-  form.addEventListener('input', apply);
+  form.addEventListener('input', () => { limit = STEP; apply(); });
+  more.addEventListener('click', () => { limit += STEP; apply(); });
   form.addEventListener('submit', e => e.preventDefault());
-  form.addEventListener('reset', () => setTimeout(apply));
+  form.addEventListener('reset', () => { limit = STEP; setTimeout(apply); });
   // results.html#y2025 (linked from Championships) pre-selects that year
   const year = location.hash.match(/^#y(\d{4})$/);
   if (year) selects[0].value = year[1];
@@ -98,4 +103,34 @@ if (map) {
     mark(button);
     if (window.innerWidth <= 820) map.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
+}
+
+const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Home: photos behind the headline change every few seconds
+const slides = [...document.querySelectorAll('.slides img')];
+if (slides.length > 1 && !still) {
+  let current = 0;
+  setInterval(() => {
+    slides[current].classList.remove('on');
+    current = (current + 1) % slides.length;
+    slides[current].classList.add('on');
+  }, 5000);
+}
+
+// Home: gold medal winners by age group
+const tabList = [...document.querySelectorAll('.tabs [role="tab"]')];
+tabList.forEach(tab => tab.addEventListener('click', () => tabList.forEach(t => {
+  t.setAttribute('aria-selected', t === tab);
+  document.getElementById(t.getAttribute('aria-controls')).hidden = t !== tab;
+})));
+
+// Sections fade in as they scroll into view
+if (!still && 'IntersectionObserver' in window) {
+  const watcher = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('seen'); watcher.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.band > .wrap').forEach(el => {
+    if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('reveal'); watcher.observe(el); }
+  });
 }
