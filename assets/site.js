@@ -5,10 +5,11 @@ const menu = [
   ['Network', [['Districts', 'districts.html'], ['Training Centres', 'training-centres.html']]],
   ['Competitions', [['Championships', 'championships.html'], ['Results & Rankings', 'results.html'], ['Athletes & Awards', 'athletes.html']]],
   ['Media', [['News & Events', 'news.html'], ['Gallery', 'gallery.html'], ['Circulars & Downloads', 'circulars.html']]],
-  ['Contact', 'contact.html']
+  ['Contact', 'contact.html'],
+  ['Staff Login', 'admin.html']
 ];
 const here = location.pathname.split('/').pop() || 'index.html';
-const link = ([label, url]) => `<a href="${url}"${url === here ? ' aria-current="page"' : ''}>${label}</a>`;
+const link = ([label, url]) => `<a href="${url}"${url === 'admin.html' ? ' class="login"' : ''}${url === here ? ' aria-current="page"' : ''}>${label}</a>`;
 const items = menu.map(([label, target]) => Array.isArray(target)
   ? `<li class="drop"><details name="menu"><summary${target.some(t => t[1] === here) ? ' class="active"' : ''}>${label}</summary><ul>${target.map(t => `<li>${link(t)}</li>`).join('')}</ul></details></li>`
   : `<li>${link([label, target])}</li>`).join('');
