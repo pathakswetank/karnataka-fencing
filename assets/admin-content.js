@@ -4,6 +4,9 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
   const field = (key, label, type = 'text', more = {}) => ({ key, label, type, ...more });
   const req = { required: true };
   const SECTIONS = {
+    banner: { title: 'Home banner photos', one: 'banner photo', fields: [field('photo', 'Photos (wide ones look best; you can choose several)', 'photos', req)] },
+    bannertext: { title: 'Home banner text', one: 'banner text', single: true, hint: 'Shown over the photos at the top of the Home page.',
+      fields: [field('eyebrow', 'Small line above the name'), field('tagline', 'Text under the name', 'area', req)] },
     committee: { title: 'Committee members', one: 'member', fields: [field('name', 'Name', 'text', req),
       field('designation', 'Designation', 'list', { options: ['President', 'Vice President', 'Secretary', 'Treasurer', 'Joint Secretary', 'Executive Committee Member'] }),
       field('photo', 'Photo', 'photo')] },
@@ -26,7 +29,7 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
     affiliations: { title: 'Affiliations', one: 'affiliation', fields: [field('name', 'Organisation', 'text', req), field('description', 'Description')] },
     about: { title: 'About page text', one: 'text', fields: [field('heading', 'Section', 'list', { options: ['History', 'Vision', 'Mission'] }),
       field('body', 'Text (for Mission, one point per line)', 'area', { required: true, rows: 10 })] },
-    contact: { title: 'Contact details', one: 'contact details', single: true, fields: [field('office', 'Office address', 'area', req),
+    contact: { title: 'Contact details', one: 'contact details', single: true, hint: 'Shown on the Contact page and at the foot of every page.', fields: [field('office', 'Office address', 'area', req),
       field('registered', 'Registered address', 'area', req), field('email', 'Email'), field('phone', 'Telephone')] }
   };
   const bucket = () => client.storage.from('site');
@@ -81,7 +84,7 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
     form.append(actions);
   }
 
-  const label = d => d.title || d.name || d.heading || d.caption || d.office || 'Item';
+  const label = d => d.title || d.name || d.heading || d.caption || d.office || 'Photo';
   const detail = d => [d.designation || d.role, d.town, d.album, d.date, d.kind, d.year, d.location, (d.body || d.description || d.details || '').slice(0, 70)].filter(Boolean).join(' · ');
 
   async function move(index, step) {
@@ -102,7 +105,7 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
   function show() {
     const s = section(), list = mine();
     editing = s.single ? list[0] || null : editing && rows.find(r => r.id === editing.id) || null;
-    $('content-hint').textContent = s.single ? 'Shown on the Contact page and at the foot of every page.' : `${list.length} on the website, in the order shown here.`;
+    $('content-hint').textContent = s.single ? s.hint : `${list.length} on the website, in the order shown here.`;
     $('content-list').replaceChildren(...(s.single ? [] : list.map((r, i) => {
       const d = r.data;
       const row = itemRow({
@@ -152,12 +155,13 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
     const save = async d => check(await (old ? client.from('content').update({ data: d }).eq('id', old.id)
       : client.from('content').insert({ section: name, position: ++position, data: d })));
     // each chosen photo in a new gallery entry becomes its own item
-    const batches = name === 'gallery' && !old ? chosen.map(f => [f]) : [chosen.slice(0, 1)];
+    const several = name === 'gallery' || name === 'banner';
+    const batches = several && !old ? chosen.map(f => [f]) : [chosen.slice(0, 1)];
     for (const [file] of batches) {
       const item = { ...data }, added = [];
       try {
         if (file) {
-          item[picker.key] = await upload(file, name === 'gallery' ? 1600 : 800);
+          item[picker.key] = await upload(file, name === 'banner' ? 1920 : name === 'gallery' ? 1600 : 800);
           added.push(item[picker.key]);
           if (name === 'gallery') { item.thumb = await upload(file, 640); added.push(item.thumb); }
         }

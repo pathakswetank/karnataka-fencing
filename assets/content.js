@@ -138,6 +138,17 @@
       set(cards[3], c.phone, 'tel:');
     },
     index(all) {
+      // banner: keep what is written in the page until there is something to replace it with
+      if (all.banner.length) {
+        document.querySelector('.slides').replaceChildren(...all.banner.map((b, i) =>
+          el('img', { src: src(b.photo), alt: '', className: i ? '' : 'on', loading: i ? 'lazy' : 'eager' })));
+        initSlides();
+      }
+      const words = all.bannertext[0];
+      if (words) {
+        document.querySelector('.hero .eyebrow').textContent = words.eyebrow || '';
+        document.querySelector('.hero h1 + p').textContent = words.tagline;
+      }
       const counts = document.querySelectorAll('.stats strong');
       counts[0].textContent = all.districts.length;
       counts[1].textContent = all.centres.length;
@@ -174,7 +185,7 @@
   }
 
   readAll('content?select=section,data&order=position,id').then(rows => {
-    const all = Object.fromEntries(['committee', 'officials', 'messages', 'districts', 'centres', 'news', 'circulars', 'gallery', 'past', 'affiliations', 'about', 'contact']
+    const all = Object.fromEntries(['committee', 'officials', 'messages', 'districts', 'centres', 'news', 'circulars', 'gallery', 'past', 'affiliations', 'about', 'contact', 'banner', 'bannertext']
       .map(s => [s, rows.filter(r => r.section === s).map(r => r.data)]));
     // the office address in the footer of every page
     if (all.contact[0]) document.querySelector('#site-footer .foot > div:last-child p').textContent = all.contact[0].office;

@@ -195,15 +195,19 @@ if (map) {
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Home: photos behind the headline change every few seconds
-const slides = [...document.querySelectorAll('.slides img')];
-if (slides.length > 1 && !still) {
+let slideTimer;
+function initSlides() {
+  clearInterval(slideTimer);
+  const slides = [...document.querySelectorAll('.slides img')];
+  if (slides.length < 2 || still) return;
   let current = 0;
-  setInterval(() => {
+  slideTimer = setInterval(() => {
     slides[current].classList.remove('on');
     current = (current + 1) % slides.length;
     slides[current].classList.add('on');
   }, 5000);
 }
+initSlides();
 
 // Home: gold medal winners by age group
 const tabList = [...document.querySelectorAll('.tabs [role="tab"]')];
