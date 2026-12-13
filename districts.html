@@ -6,15 +6,17 @@
 <title>District Associations | KFA</title>
 <meta name="description" content="District associations affiliated with KFA.">
 <link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header id="site-header"></header>
 <main>
 <section class="page-head"><div class="wrap"><h1>District Associations</h1><p>District associations affiliated with KFA.</p></div></section>
-<section class="band"><div class="wrap"><ul class="chips"><li>Bengaluru Urban District</li><li>Bengaluru Rural District</li><li>Tumakuru District</li><li>Ramanagara District</li><li>Mandya District</li><li>Chamarajanagara District</li><li>Kolar District</li><li>Chikkaballapura District</li><li>Udupi District</li><li>Bidar District</li><li>Hassan District</li><li>Madikeri District</li><li>Shivamogga District</li><li>Mysuru District</li><li>Belagavi District</li><li>Dharwad District</li><li>Mangaluru District</li><li>Raichur District</li></ul></div></section>
+<section class="band alt"><div class="wrap district-map"><ol class="district-list pin-list"><li><button type="button" data-lat="12.9716" data-lng="77.5946"><span>1</span>Bengaluru Urban District</button></li><li><button type="button" data-lat="13.2468" data-lng="77.712"><span>2</span>Bengaluru Rural District</button></li><li><button type="button" data-lat="13.3409" data-lng="77.101"><span>3</span>Tumakuru District</button></li><li><button type="button" data-lat="12.7209" data-lng="77.2809"><span>4</span>Ramanagara District</button></li><li><button type="button" data-lat="12.5242" data-lng="76.8958"><span>5</span>Mandya District</button></li><li><button type="button" data-lat="11.9261" data-lng="76.9437"><span>6</span>Chamarajanagara District</button></li><li><button type="button" data-lat="13.1362" data-lng="78.1291"><span>7</span>Kolar District</button></li><li><button type="button" data-lat="13.4355" data-lng="77.7315"><span>8</span>Chikkaballapura District</button></li><li><button type="button" data-lat="13.3409" data-lng="74.7421"><span>9</span>Udupi District</button></li><li><button type="button" data-lat="17.9104" data-lng="77.5199"><span>10</span>Bidar District</button></li><li><button type="button" data-lat="13.0072" data-lng="76.0962"><span>11</span>Hassan District</button></li><li><button type="button" data-lat="12.4244" data-lng="75.7382"><span>12</span>Madikeri District</button></li><li><button type="button" data-lat="13.9299" data-lng="75.5681"><span>13</span>Shivamogga District</button></li><li><button type="button" data-lat="12.2958" data-lng="76.6394"><span>14</span>Mysuru District</button></li><li><button type="button" data-lat="15.8497" data-lng="74.4977"><span>15</span>Belagavi District</button></li><li><button type="button" data-lat="15.4589" data-lng="75.0078"><span>16</span>Dharwad District</button></li><li><button type="button" data-lat="12.9141" data-lng="74.856"><span>17</span>Mangaluru District</button></li><li><button type="button" data-lat="16.2076" data-lng="77.3463"><span>18</span>Raichur District</button></li></ol><div><div id="pin-map" role="region" aria-label="Map of affiliated districts in Karnataka"></div><p class="map-note">Pins mark each district’s headquarters town. Select a district to zoom in. <button type="button" id="map-reset">Show all</button></p></div></div></section>
 </main>
 <footer id="site-footer"></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="assets/site.js"></script>
 </body>
 </html>

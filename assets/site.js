@@ -134,3 +134,37 @@ if (!still && 'IntersectionObserver' in window) {
     if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('reveal'); watcher.observe(el); }
   });
 }
+
+// Districts and Training Centres: numbered pins (map by Leaflet and OpenStreetMap)
+const holder = document.getElementById('pin-map');
+if (holder && window.L) {
+  const buttons = [...document.querySelectorAll('.pin-list button')];
+  const map = L.map(holder, { scrollWheelZoom: false, minZoom: 6, maxBounds: [[9.5, 71.5], [20.5, 81]] });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  const points = buttons.map(b => [Number(b.dataset.lat), Number(b.dataset.lng)]);
+  const names = buttons.map(b => b.dataset.name || b.lastChild.textContent);
+  const showAll = () => {
+    map.closePopup();
+    map.fitBounds(points, { padding: [30, 30] });
+    buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+  };
+  // data-shift moves a pin sideways so two places in the same town stay visible
+  const markers = buttons.map((button, i) => L.marker(points[i], {
+    title: names[i],
+    icon: L.divIcon({ className: 'pin', html: i + 1, iconSize: [28, 28], iconAnchor: [14 - Number(button.dataset.shift || 0), 14] })
+  }).addTo(map).bindPopup(names[i]));
+  const select = i => {
+    buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+    map.setView(points[i], buttons[i].dataset.name ? 13 : 10);
+    markers[i].openPopup();
+  };
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    select(i);
+    if (window.innerWidth <= 820) holder.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  markers.forEach((marker, i) => marker.on('click', () => select(i)));
+  document.getElementById('map-reset').addEventListener('click', showAll);
+  showAll();
+}
