@@ -48,6 +48,35 @@ if (links.length) {
   }));
 }
 
-// Open the results year named in the address, e.g. results.html#y2025
-const year = location.hash && document.querySelector('details.year' + location.hash);
-if (year) { year.open = true; year.scrollIntoView(); }
+// Results table: search box and filters
+const table = document.getElementById('results');
+if (table) {
+  const form = document.getElementById('filters');
+  const search = document.getElementById('q');
+  const selects = [...form.querySelectorAll('select')];
+  const rows = [...table.tBodies[0].rows];
+  // ignore case and accents, so "epee" finds "Épée"
+  const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const apply = () => {
+    const words = plain(search.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    rows.forEach(row => {
+      const cells = [...row.cells].map(c => c.textContent);
+      const text = plain(cells.join(' '));
+      const match = selects.every(s => !s.value || cells[s.dataset.filter] === s.value)
+        && words.every(w => text.includes(w));
+      row.hidden = !match;
+      if (match) shown++;
+    });
+    document.getElementById('count').textContent = `${shown} result${shown === 1 ? '' : 's'}`;
+    document.getElementById('none').hidden = shown > 0;
+    table.hidden = shown === 0;
+  };
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', e => e.preventDefault());
+  form.addEventListener('reset', () => setTimeout(apply));
+  // results.html#y2025 (linked from Championships) pre-selects that year
+  const year = location.hash.match(/^#y(\d{4})$/);
+  if (year) selects[0].value = year[1];
+  apply();
+}
