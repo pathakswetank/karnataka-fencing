@@ -37,8 +37,10 @@ document.addEventListener('click', e => {
 });
 
 // Gallery: open photos in a full-screen viewer instead of leaving the page.
-const links = document.querySelectorAll('a[data-lightbox]');
-if (links.length) {
+function initLightbox() {
+  const links = document.querySelectorAll('a[data-lightbox]');
+  if (!links.length) return;
+  document.querySelectorAll('dialog.lightbox').forEach(d => d.remove());
   const box = document.createElement('dialog');
   box.className = 'lightbox';
   box.innerHTML = '<button aria-label="Close">×</button><img alt="">';
@@ -53,6 +55,7 @@ if (links.length) {
     box.showModal();
   }));
 }
+initLightbox();
 
 // Read every row of a table through Supabase's web API (it returns at most 1000 at a time)
 const db = window.KFA_DB && window.KFA_DB.url ? window.KFA_DB : null;
@@ -220,10 +223,13 @@ if (!still && 'IntersectionObserver' in window) {
 }
 
 // Districts and Training Centres: numbered pins (map by Leaflet and OpenStreetMap)
-const holder = document.getElementById('pin-map');
-if (holder && window.L) {
-  const buttons = [...document.querySelectorAll('.pin-list button')];
-  const map = L.map(holder, { scrollWheelZoom: false, minZoom: 6, maxBounds: [[9.5, 71.5], [20.5, 81]] });
+let pinMap;
+function initPins() {
+  const holder = document.getElementById('pin-map');
+  if (!holder || !window.L) return;
+  if (pinMap) pinMap.remove();
+  const buttons = [...document.querySelectorAll('.pin-list button[data-lat]')];
+  const map = pinMap = L.map(holder, { scrollWheelZoom: false, minZoom: 6, maxBounds: [[9.5, 71.5], [20.5, 81]] });
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
@@ -231,7 +237,8 @@ if (holder && window.L) {
   const names = buttons.map(b => b.dataset.name || b.lastChild.textContent);
   const showAll = () => {
     map.closePopup();
-    map.fitBounds(points, { padding: [30, 30] });
+    if (points.length) map.fitBounds(points, { padding: [30, 30] });
+    else map.setView([14.5, 76], 6);
     buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
   };
   // data-shift moves a pin sideways so two places in the same town stay visible
@@ -249,6 +256,7 @@ if (holder && window.L) {
     if (window.innerWidth <= 820) holder.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }));
   markers.forEach((marker, i) => marker.on('click', () => select(i)));
-  document.getElementById('map-reset').addEventListener('click', showAll);
+  document.getElementById('map-reset').onclick = showAll;
   showAll();
 }
+initPins();

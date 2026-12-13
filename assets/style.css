@@ -460,3 +460,30 @@ nav>ul>li>a,nav summary{display:block}
 .upcoming { overflow-wrap: anywhere; }
 .upcoming .when { font-weight: 700; color: var(--red); margin: 0 0 6px; }
 .upcoming .more-info { white-space: pre-line; font-size: .92rem; }
+
+/* Content entered in the dashboard */
+.keep-lines { white-space: pre-line; overflow-wrap: anywhere; }
+.news { margin-bottom: 16px; }
+.news .when { font-weight: 700; color: var(--red); margin: 0 0 4px; font-size: .9rem; }
+.files { list-style: none; padding: 0; }
+.files li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 1px solid #e3e6ef; border-radius: 10px; margin-bottom: 8px; background: #fff; overflow-wrap: anywhere; }
+.district-list button:disabled { cursor: default; opacity: .75; }
+
+/* Dashboard: content sections */
+.admin .side { max-height: calc(100vh - 116px); overflow-y: auto; }
+.admin .side .group { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #8f98bd; padding: 10px 8px 2px; }
+.admin .side nav button { padding: 7px 12px; }
+.admin label small { font-weight: 400; color: #5a6178; }
+.admin .arrows { display: grid; gap: 3px; flex: none; }
+.admin .arrows button { padding: 0 7px; line-height: 1.5; }
+.admin .tag:empty { display: none; }
+@media (max-width: 900px) {
+  .admin .side { max-height: none; overflow: visible; }
+  .admin .side .group { grid-column: 1 / -1; }
+  .admin .side nav button { font-size: .86rem; padding: 7px 10px; }
+}
+.admin button.eye { display: grid; place-items: center; width: 46px; padding: 0; flex: none; }
+.admin .eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.admin .eye .off, .admin .eye[aria-pressed=true] .open { display: none; }
+.admin .eye[aria-pressed=true] .off { display: block; }
+@media (max-width: 420px) { .admin .side .badge { display: none; } }

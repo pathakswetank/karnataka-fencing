@@ -23,7 +23,7 @@ Results can be uploaded as an Excel (.xlsx) or CSV file with the columns Year, A
 ### One-time setup
 1. Create a Supabase project with an **Association** email. Choose the Mumbai region.
 2. **SQL Editor > New query**: paste `supabase/schema.sql` and Run. Then do the same with `supabase/seed-results.sql`.
-3. Run `supabase/invite-codes.sql` and then `supabase/championships.sql` the same way.
+3. Run `supabase/invite-codes.sql`, `supabase/championships.sql` and `supabase/content.sql` the same way.
 4. **Authentication > Sign In / Providers**: turn **on** "Allow new users to sign up", and turn **off** "Confirm email" (Supabase's built-in email does not reliably reach staff). An account without a code cannot change anything.
 5. To invite someone, run this and send them the code. It works once, for 7 days.
    ```sql

@@ -20,7 +20,7 @@
   <h1>Staff sign in</h1>
   <p>Publish results and athlete profiles.</p>
   <label>Email<input type="email" name="email" required autocomplete="username"></label>
-  <label>Password<span class="pw"><input type="password" name="password" required autocomplete="current-password"><button type="button" class="eye" aria-pressed="false">Show</button></span></label>
+  <label>Password<span class="pw"><input type="password" name="password" required autocomplete="current-password"><button type="button" class="eye" aria-pressed="false" aria-label="Show password" title="Show password"><svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span></label>
   <button class="main">Sign in</button>
   <p class="switch">Got an invite code? <button type="button" class="link" data-form="signup">Create your account</button></p>
 </form>
@@ -30,7 +30,7 @@
   <h1>Create account</h1>
   <p>You need an invite code from the Association.</p>
   <label>Email<input type="email" name="email" required autocomplete="username"></label>
-  <label>New password (10 characters or more)<span class="pw"><input type="password" name="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-pressed="false">Show</button></span></label>
+  <label>New password (10 characters or more)<span class="pw"><input type="password" name="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-pressed="false" aria-label="Show password" title="Show password"><svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span></label>
   <label>Invite code<input name="code" class="code" placeholder="16-letter code" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <button class="main">Sign up</button>
   <p class="switch">Already have an account? <button type="button" class="link" data-form="login">Sign in</button></p>
@@ -53,6 +53,20 @@
       <button type="button" data-tab="results-tab" aria-pressed="false">Results <span id="results-total" class="badge"></span></button>
       <button type="button" data-tab="dates-tab" aria-pressed="false">Championships <span id="dates-total" class="badge"></span></button>
       <button type="button" data-tab="athletes-tab" aria-pressed="false">Athletes <span id="athletes-total" class="badge"></span></button>
+      <span class="group">Website content</span>
+      <button type="button" data-tab="content-tab" data-section="committee" aria-pressed="false">Committee</button>
+      <button type="button" data-tab="content-tab" data-section="officials" aria-pressed="false">Coaches &amp; officials</button>
+      <button type="button" data-tab="content-tab" data-section="messages" aria-pressed="false">Messages</button>
+      <button type="button" data-tab="content-tab" data-section="districts" aria-pressed="false">Districts</button>
+      <button type="button" data-tab="content-tab" data-section="centres" aria-pressed="false">Training centres</button>
+      <button type="button" data-tab="content-tab" data-section="news" aria-pressed="false">News &amp; events</button>
+      <button type="button" data-tab="content-tab" data-section="circulars" aria-pressed="false">Circulars</button>
+      <button type="button" data-tab="content-tab" data-section="gallery" aria-pressed="false">Gallery</button>
+      <button type="button" data-tab="content-tab" data-section="past" aria-pressed="false">Past championships</button>
+      <button type="button" data-tab="content-tab" data-section="affiliations" aria-pressed="false">Affiliations</button>
+      <button type="button" data-tab="content-tab" data-section="about" aria-pressed="false">About text</button>
+      <button type="button" data-tab="content-tab" data-section="contact" aria-pressed="false">Contact details</button>
+      <span class="group">Account</span>
       <button type="button" data-tab="account-tab" aria-pressed="false">Password</button>
     </nav>
     <button type="button" id="logout" class="plain">Sign out</button>
@@ -151,10 +165,18 @@
     </section>
   </div>
 
+  <div id="content-tab" class="cols" hidden>
+    <div><form id="content" class="card" novalidate></form></div>
+    <section class="listing">
+      <p id="content-hint" class="hint"></p>
+      <ul id="content-list" class="items"></ul>
+    </section>
+  </div>
+
   <div id="account-tab" hidden>
     <form id="password" class="card narrow">
       <h2>Change your password</h2>
-      <label class="wide">New password<span class="pw"><input type="password" name="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-pressed="false">Show</button></span></label>
+      <label class="wide">New password<span class="pw"><input type="password" name="password" minlength="10" required autocomplete="new-password"><button type="button" class="eye" aria-pressed="false" aria-label="Show password" title="Show password"><svg class="open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg></button></span></label>
       <div class="wide"><button>Change password</button></div>
     </form>
   </div>
@@ -168,6 +190,7 @@
 <script src="assets/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script src="assets/overview.js"></script>
+<script src="assets/admin-content.js"></script>
 <script src="assets/admin.js"></script>
 </body>
 </html>

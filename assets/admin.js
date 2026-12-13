@@ -57,7 +57,7 @@
     const input = eye.previousElementSibling;
     const reveal = input.type === 'password';
     input.type = reveal ? 'text' : 'password';
-    eye.textContent = reveal ? 'Hide' : 'Show';
+    eye.title = eye.ariaLabel = reveal ? 'Hide password' : 'Show password';
     eye.setAttribute('aria-pressed', String(reveal));
   }));
 
@@ -72,6 +72,7 @@
     $('panel').hidden = false;
     $('message').hidden = true;
     await Promise.all([loadResults(), loadAthletes(),
+      loadContent().catch(error => say(`Website content could not be loaded: ${error.message}`, true)),
       loadChampionships().catch(error => say(`Championship dates could not be loaded: ${error.message}`, true))]);
   };
   document.querySelectorAll('[data-form]').forEach(b => { b.onclick = () => only(b.dataset.form); });
@@ -115,7 +116,7 @@
   tabs.forEach(tab => tab.onclick = () => {
     tabs.forEach(t => {
       t.setAttribute('aria-pressed', String(t === tab));
-      $(t.dataset.tab).hidden = t !== tab;
+      $(t.dataset.tab).hidden = t.dataset.tab !== tab.dataset.tab;
     });
     $('tab-title').textContent = tab.firstChild.textContent.trim();
   });
@@ -346,9 +347,9 @@
       })));
   }
   // Redraw the photo smaller before upload. This also drops camera data such as GPS location.
-  async function shrink(file) {
+  async function shrink(file, size = 800) {
     const image = await createImageBitmap(file).catch(() => { throw new Error('That photo format cannot be read. Use a JPG or PNG.'); });
-    const scale = Math.min(1, 800 / Math.max(image.width, image.height));
+    const scale = Math.min(1, size / Math.max(image.width, image.height));
     const canvas = make('canvas', '', { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
     const draw = canvas.getContext('2d');
     draw.fillStyle = '#fff';
@@ -384,6 +385,8 @@
     await loadAthletes();
     say('Athlete saved.');
   });
+
+  const loadContent = window.initContent({ client, $, make, check, say, run, onSubmit, itemRow, shrink });
 
   client.auth.getSession().then(({ data }) => show(data.session)).catch(error => say(explain(error), true));
 })();
