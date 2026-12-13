@@ -4,8 +4,10 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
   const field = (key, label, type = 'text', more = {}) => ({ key, label, type, ...more });
   const req = { required: true };
   const SECTIONS = {
-    banner: { title: 'Home banner photos', one: 'banner photo', fields: [field('photo', 'Photos (wide ones look best; you can choose several)', 'photos', req)] },
-    bannertext: { title: 'Home banner text', one: 'banner text', single: true, hint: 'Shown over the photos at the top of the Home page.',
+    announcement: { title: 'Announcement bar', one: 'announcement', fields: [field('message', 'Announcement (one short sentence)', 'text', req),
+      field('link', 'Link for “Read more” (optional: a page such as championships.html, or https://…)'), field('until', 'Show until (optional)', 'date')] },
+    banner: { title: 'Home photos', one: 'Home photo', fields: [field('photo', 'Photos (wide ones look best; you can choose several)', 'photos', req)] },
+    bannertext: { title: 'Home text', one: 'Home text', single: true, hint: 'Shown over the photos at the top of the Home page.',
       fields: [field('eyebrow', 'Small line above the name'), field('tagline', 'Text under the name', 'area', req)] },
     committee: { title: 'Committee members', one: 'member', fields: [field('name', 'Name', 'text', req),
       field('designation', 'Designation', 'list', { options: ['President', 'Vice President', 'Secretary', 'Treasurer', 'Joint Secretary', 'Executive Committee Member'] }),
@@ -84,8 +86,8 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
     form.append(actions);
   }
 
-  const label = d => d.title || d.name || d.heading || d.caption || d.office || 'Photo';
-  const detail = d => [d.designation || d.role, d.town, d.album, d.date, d.kind, d.year, d.location, (d.body || d.description || d.details || '').slice(0, 70)].filter(Boolean).join(' · ');
+  const label = d => d.title || d.name || d.heading || d.caption || d.office || d.message || 'Photo';
+  const detail = d => [d.designation || d.role, d.town, d.album, d.date, d.kind, d.year, d.location, d.until && `until ${d.until}`, (d.body || d.description || d.details || '').slice(0, 70)].filter(Boolean).join(' · ');
 
   async function move(index, step) {
     const list = mine();
@@ -149,6 +151,7 @@ window.initContent = ({ client, $, make, check, say, run, onSubmit, itemRow, shr
       data[f.key] = f.type === 'place' ? place(value) : value;
       if (f.required && !data[f.key]) throw new Error(`${f.label} is required.`);
     });
+    if (data.link && !/^(https?:\/\/\S+|[\w-]+\.html(#[\w-]+)?)$/.test(data.link)) throw new Error('The link must start with https:// or be a page such as championships.html.');
     const picker = s.fields.find(f => ['photo', 'photos', 'file'].includes(f.type));
     const chosen = picker ? [...form.elements[picker.key].files] : [];
     let position = Math.max(0, ...mine().map(r => r.position));

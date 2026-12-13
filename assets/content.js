@@ -163,6 +163,25 @@
     }
   };
 
+  // Announcement strips above the menu on every page, until their date passes or the visitor closes them
+  function announce(list) {
+    const today = new Date().toLocaleDateString('en-CA');
+    let closed = [];
+    try { closed = JSON.parse(sessionStorage.getItem('kfa-closed')) || []; } catch (e) { /* storage may be blocked */ }
+    const bars = list.filter(a => a.message && !(a.until && a.until < today) && !closed.includes(a.message)).map(a => {
+      const link = /^(https?:\/\/|[\w-]+\.html)/.test(a.link || '') ? el('a', { href: a.link }, 'Read more →') : null;
+      const close = el('button', { type: 'button', ariaLabel: 'Close announcement' }, '×');
+      const bar = el('div', { className: 'announce' }, el('div', { className: 'wrap' }, el('p', {}, a.message, ' ', link), close));
+      close.onclick = () => {
+        bar.remove();
+        closed.push(a.message);
+        try { sessionStorage.setItem('kfa-closed', JSON.stringify(closed)); } catch (e) { /* shown again next page */ }
+      };
+      return bar;
+    });
+    document.getElementById('site-header').before(...bars);
+  }
+
   // Home page: gold medal winners and event count from the latest season in the results
   function champions(results) {
     if (!results.length) return;
@@ -185,10 +204,11 @@
   }
 
   readAll('content?select=section,data&order=position,id').then(rows => {
-    const all = Object.fromEntries(['committee', 'officials', 'messages', 'districts', 'centres', 'news', 'circulars', 'gallery', 'past', 'affiliations', 'about', 'contact', 'banner', 'bannertext']
+    const all = Object.fromEntries(['committee', 'officials', 'messages', 'districts', 'centres', 'news', 'circulars', 'gallery', 'past', 'affiliations', 'about', 'contact', 'banner', 'bannertext', 'announcement']
       .map(s => [s, rows.filter(r => r.section === s).map(r => r.data)]));
     // the office address in the footer of every page
     if (all.contact[0]) document.querySelector('#site-footer .foot > div:last-child p').textContent = all.contact[0].office;
+    announce(all.announcement);
     if (views[page]) views[page](all);
   }).catch(err => console.error(err));
   if (page === 'index') readAll('results?select=year,age_group,weapon,category,name,club,medal&order=id').then(champions).catch(err => console.error(err));

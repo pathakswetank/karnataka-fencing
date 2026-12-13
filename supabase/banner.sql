@@ -1,8 +1,8 @@
--- Home page banner (sliding photos and text), editable from the dashboard.
+-- Announcement strip at the top of the site, and the Home page photos and text.
 -- Run in the SQL Editor after content.sql. Safe to run again.
 alter table public.content drop constraint if exists content_section_check;
 alter table public.content add constraint content_section_check check (section in ('committee', 'officials', 'messages',
-  'districts', 'centres', 'news', 'circulars', 'gallery', 'past', 'affiliations', 'about', 'contact', 'banner', 'bannertext'));
+  'districts', 'centres', 'news', 'circulars', 'gallery', 'past', 'affiliations', 'about', 'contact', 'banner', 'bannertext', 'announcement'));
 
 -- the banner as it is now
 insert into public.content (section, position, data)
