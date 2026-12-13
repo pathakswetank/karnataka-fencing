@@ -53,13 +53,33 @@ if (links.length) {
   }));
 }
 
-// Results table: search box and filters
+// Read every row of a table through Supabase's web API (it returns at most 1000 at a time)
+const db = window.KFA_DB && window.KFA_DB.url ? window.KFA_DB : null;
+async function readAll(query) {
+  const all = [];
+  for (;;) {
+    const res = await fetch(`${db.url}/rest/v1/${query}&limit=1000&offset=${all.length}`,
+      { headers: { apikey: db.key }, signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`Database answered ${res.status}`);
+    const page = await res.json();
+    all.push(...page);
+    if (page.length < 1000) return all;
+  }
+}
+// Build elements with text, never HTML, so nothing typed into the database can run as code
+const make = (tag, text, attrs = {}) => {
+  const el = Object.assign(document.createElement(tag), attrs);
+  if (text) el.textContent = text;
+  return el;
+};
+
+// Results table: rows from the database (or those written in the page), search box and filters
 const table = document.getElementById('results');
 if (table) {
   const form = document.getElementById('filters');
   const search = document.getElementById('q');
   const selects = [...form.querySelectorAll('select')];
-  const rows = [...table.tBodies[0].rows];
+  let rows = [...table.tBodies[0].rows];
   // ignore case and accents, so "epee" finds "Épée"
   const plain = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const STEP = 30;
@@ -87,9 +107,57 @@ if (table) {
   form.addEventListener('reset', () => { limit = STEP; setTimeout(apply); });
   // results.html#y2025 (linked from Championships) pre-selects that year
   const year = location.hash.match(/^#y(\d{4})$/);
-  if (year) selects[0].value = year[1];
-  apply();
+  const start = () => { if (year) selects[0].value = year[1]; apply(); };
+  start();
+
+  if (db) readAll('results?select=year,age_group,weapon,category,name,club,medal&order=id').then(data => {
+    if (!data.length) return;
+    const order = (list, v) => list.indexOf(v);
+    data.sort((a, b) => b.year - a.year
+      || order(['Sub Junior', 'Cadet', 'Junior', 'Senior'], a.age_group) - order(['Sub Junior', 'Cadet', 'Junior', 'Senior'], b.age_group)
+      || order(['Men', 'Women'], a.category) - order(['Men', 'Women'], b.category)
+      || order(['Foil', 'Épée', 'Sabre'], a.weapon) - order(['Foil', 'Épée', 'Sabre'], b.weapon)
+      || order(['Gold', 'Silver', 'Bronze'], a.medal) - order(['Gold', 'Silver', 'Bronze'], b.medal));
+    const heads = [...table.tHead.rows[0].cells].map(c => c.textContent);
+    rows = data.map(r => {
+      const tr = make('tr');
+      [r.year, r.age_group, r.weapon, r.category, r.name, r.club, r.medal].forEach((value, i) => {
+        const td = make('td', String(value));
+        td.dataset.label = heads[i];
+        tr.append(td);
+      });
+      return tr;
+    });
+    table.tBodies[0].replaceChildren(...rows);
+    // a new season appears in the Year filter by itself
+    const chosen = selects[0].value;
+    selects[0].replaceChildren(make('option', 'All', { value: '' }),
+      ...[...new Set(data.map(r => r.year))].map(y => make('option', String(y))));
+    selects[0].value = chosen;
+    start();
+  }).catch(err => {
+    console.error(err);
+    document.getElementById('stale').hidden = false;
+  });
 }
+
+// Athletes page: published profiles
+const athletes = document.getElementById('athletes');
+if (athletes && db) readAll('athletes?select=name,club,district,weapon,category,achievements,photo_path&published=is.true&order=name,id').then(data => {
+  if (!data.length) return;
+  athletes.className = 'athlete-grid';
+  athletes.replaceChildren(...data.map(a => {
+    const card = make('article', '', { className: 'athlete' });
+    card.append(a.photo_path
+      ? make('img', '', { src: `${db.url}/storage/v1/object/public/athlete-photos/${encodeURIComponent(a.photo_path)}`, alt: a.name, loading: 'lazy' })
+      : make('div', a.name.trim()[0], { className: 'initial' }));
+    card.append(make('h3', a.name), make('p', `${a.weapon} · ${a.category}`, { className: 'tag' }));
+    const where = [a.club, a.district].filter(Boolean).join(', ');
+    if (where) card.append(make('p', where));
+    if (a.achievements) card.append(make('p', a.achievements, { className: 'wins' }));
+    return card;
+  }));
+}).catch(err => console.error(err));
 
 // Contact page: switch the map between addresses
 const map = document.getElementById('map');

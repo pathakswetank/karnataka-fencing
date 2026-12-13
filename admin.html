@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Staff Login | KFA</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+<main class="admin">
+<section class="page-head"><div class="wrap"><h1>Staff Area</h1><p>Publish results and athlete profiles.</p></div></section>
+<section class="band"><div class="wrap">
+
+<div id="setup" class="empty">The database is not connected yet. Add the project URL and key to assets/config.js.</div>
+
+<form id="login" class="card" hidden>
+  <h2>Sign in</h2>
+  <label>Email<input type="email" name="email" required autocomplete="username"></label>
+  <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+  <div class="wide"><button>Sign in</button></div>
+</form>
+
+<div id="panel" hidden>
+  <div class="row">
+    <button type="button" data-tab="results-tab">Results</button>
+    <button type="button" data-tab="athletes-tab" class="plain">Athletes</button>
+    <button type="button" data-tab="account-tab" class="plain">Password</button>
+    <button type="button" id="logout" class="plain">Sign out</button>
+  </div>
+
+  <div id="results-tab" class="tab">
+    <form id="upload" class="card">
+      <h2>Upload a championship</h2>
+      <p class="wide">In Excel or Google Sheets, make columns <strong>Year, Age group, Weapon, Category, Name, Club, Medal</strong> and save as CSV (UTF-8). <a href="supabase/results-template.csv" download>Download a template</a>.</p>
+      <label class="wide">CSV file<input type="file" id="csv" accept=".csv,text/csv" required></label>
+      <p class="wide" id="preview"></p>
+      <div class="wide"><button id="publish" disabled>Publish these results</button></div>
+    </form>
+    <form id="result" class="card">
+      <h2 id="result-title">Add one result</h2>
+      <input type="hidden" name="id">
+      <label>Year<input type="number" name="year" min="2000" max="2100" required></label>
+      <label>Age group<select name="age_group" required><option>Sub Junior</option><option>Cadet</option><option>Junior</option><option>Senior</option></select></label>
+      <label>Weapon<select name="weapon" required><option>Foil</option><option>Épée</option><option>Sabre</option></select></label>
+      <label>Category<select name="category" required><option>Men</option><option>Women</option></select></label>
+      <label>Name<input name="name" maxlength="100" required></label>
+      <label>Club<input name="club" maxlength="100" required></label>
+      <label>Medal<select name="medal" required><option>Gold</option><option>Silver</option><option>Bronze</option></select></label>
+      <div class="wide row"><button>Save result</button><button type="reset" class="plain">Clear</button></div>
+    </form>
+    <label>Find a result to edit or delete<input type="search" id="result-search" placeholder="Name, club or year"></label>
+    <p id="result-count"></p>
+    <ul id="result-list" class="items"></ul>
+  </div>
+
+  <div id="athletes-tab" class="tab" hidden>
+    <form id="athlete" class="card">
+      <h2 id="athlete-title">Add an athlete</h2>
+      <input type="hidden" name="id">
+      <label>Name<input name="name" maxlength="100" required></label>
+      <label>Club<input name="club" maxlength="100"></label>
+      <label>District<input name="district" maxlength="60"></label>
+      <label>Weapon<select name="weapon"><option>Foil</option><option>Épée</option><option>Sabre</option></select></label>
+      <label>Category<select name="category"><option>Men</option><option>Women</option></select></label>
+      <label class="wide">Achievements (one per line)<textarea name="achievements" rows="4" maxlength="2000"></textarea></label>
+      <label class="wide">Photo<input type="file" name="photo" accept="image/*"></label>
+      <p class="wide note">This page is public. Do not enter date of birth, phone, address or ID numbers.</p>
+      <label class="wide check"><input type="checkbox" name="consent"> The athlete (for a minor, a parent or guardian) has agreed to the name and photo being shown.</label>
+      <label class="wide check"><input type="checkbox" name="published"> Show on the website</label>
+      <div class="wide row"><button>Save athlete</button><button type="reset" class="plain">Clear</button></div>
+    </form>
+    <ul id="athlete-list" class="items"></ul>
+  </div>
+
+  <div id="account-tab" class="tab" hidden>
+    <form id="password" class="card">
+      <h2>Change your password</h2>
+      <label>New password<input type="password" name="password" minlength="10" required autocomplete="new-password"></label>
+      <div class="wide"><button>Change password</button></div>
+    </form>
+  </div>
+</div>
+<p id="message" role="status" hidden></p>
+</div></section>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+<script src="assets/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
