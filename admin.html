@@ -146,7 +146,7 @@
         <input type="hidden" name="id">
         <label class="wide">Championship name<input name="name" maxlength="120" required></label>
         <label>Starts on<input type="date" name="starts_on" required></label>
-        <label>Ends on (if more than one day)<input type="date" name="ends_on"></label>
+        <label><span>Ends on <span class="tip" tabindex="0" id="ends-tip" data-tip="Only needed if it runs for more than one day" aria-label="Only needed if it runs for more than one day">i</span></span><input type="date" name="ends_on" aria-label="Ends on" aria-describedby="ends-tip"></label>
         <label class="wide">Venue<input name="venue" maxlength="160"></label>
         <label class="wide">Details (entry deadline, age groups)<textarea name="details" rows="3" maxlength="1000"></textarea></label>
         <div class="wide row"><button>Save date</button><button type="reset" class="plain">Clear</button></div>

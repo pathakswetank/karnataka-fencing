@@ -7,6 +7,9 @@
 /* controls */
 .admin label { display: grid; gap: 6px; font-weight: 600; font-size: .82rem; align-content: start; min-width: 0; }
 .admin label small { font-weight: 400; color: var(--muted); }
+.admin .tip { position: relative; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 2px; border: 1px solid currentColor; border-radius: 50%; color: var(--muted); font: italic 700 .7rem/1 Georgia, serif; vertical-align: text-bottom; cursor: help; }
+.admin .tip::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 5; width: 170px; padding: 8px 10px; border-radius: 8px; background: var(--ink, #151a30); color: #fff; font: 500 .75rem/1.4 Inter, system-ui, sans-serif; text-align: center; visibility: hidden; pointer-events: none; }
+.admin .tip:hover::after, .admin .tip:focus::after { visibility: visible; }
 .admin input, .admin select, .admin textarea { font: inherit; font-size: .9rem; font-weight: 400; width: 100%; min-width: 0; height: var(--h); padding: 0 12px; border: 1px solid #c9cfe2; border-radius: 8px; background: #fff; color: var(--ink); }
 .admin textarea { height: auto; padding: 9px 12px; resize: vertical; }
 .admin input[type=file] { padding: 4px; border-style: dashed; background: #f8f9fe; }
