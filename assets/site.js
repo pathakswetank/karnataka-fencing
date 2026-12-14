@@ -21,7 +21,8 @@ const menu = [
   ['Contact', 'contact.html'],
   ['Staff Login', 'admin.html']
 ];
-const here = location.pathname.split('/').pop() || 'index.html';
+// Some hosts (Cloudflare Pages) drop ".html" from addresses, so put it back before comparing with the menu
+const here = (location.pathname.split('/').pop().replace('.html', '') || 'index') + '.html';
 const link = ([label, url]) => `<a href="${url}"${url === 'admin.html' ? ' class="login"' : ''}${url === here ? ' aria-current="page"' : ''}>${label}</a>`;
 const items = menu.map(([label, target]) => Array.isArray(target)
   ? `<li class="drop"><details name="menu"><summary${target.some(t => t[1] === here) ? ' class="active"' : ''}>${label}</summary><ul>${target.map(t => `<li>${link(t)}</li>`).join('')}</ul></details></li>`
