@@ -2,7 +2,10 @@
 (() => {
   const config = window.KFA_DB;
   const $ = id => document.getElementById(id);
-  if (!config.url) return;
+  if (!config || !config.url) {
+    $('setup').textContent = 'The database is not connected yet. Add the project URL and key to assets/config.js.';
+    return;
+  }
   $('setup').hidden = true;
   if (!window.supabase) {
     $('setup').textContent = 'The login library could not be loaded. Check the connection and reload.';
